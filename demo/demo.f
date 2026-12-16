@@ -17,7 +17,7 @@
       COMMON / IODIRN / InpDir,OutDir
       CHARACTER*256 InpDir,OutDir
 ! Output file path-name
-      CHARACTER*256 OutFile
+      CHARACTER*265 OutFile
 ! BHWIDE parameters
       DIMENSION xpar(100),npar(100)
       SAVE
@@ -33,7 +33,8 @@
       CALL GOUTPU(NOUT)
 ! Directory path-names with input/output files
       InpDir = '../input'
-      OutDir = '../output'
+      OutDir = '.'
+      CALL BhwReadInputs(xpar,npar)
 ! Output file path-name
       OutFile = TRIM(OutDir)//'/'//'demo.out'
       OPEN(nout,FILE = TRIM(OutFile), STATUS = 'REPLACE',
@@ -52,7 +53,7 @@
 !----------------------------------------------------------------------
 !----------------------------------------------------------------------
 !---  Initialization of BHWIDE
-      CALL BHWIDE(-1,xpar,npar)
+      CALL BHWIDE(-2,xpar,npar)
 !     Book histograms
       CALL Example(-1,xpar,npar)
 !----------------------------------------------------------------------

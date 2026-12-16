@@ -260,23 +260,11 @@
       SAVE   IDGEN, NEVGEN, IEVENT, SIG0PB
       INTEGER UnitLHE
       SAVE UnitLHE
-      CHARACTER*256 InpFile 
       REAL*8 DRVEC(100)
 !    
-      IF(MODE.EQ.-1) THEN        
+      IF(MODE.EQ.-1 .OR. MODE.EQ.-2) THEN
 *     ===================
-! Read input parameters from default data file
-      InpFile = TRIM(InpDir)//'/'//'bhw_default.inp'
-      OPEN(NEWUNIT = InpUnit, FILE = InpFile, STATUS = 'OLD',
-     &     ACTION='READ', IOSTAT=IOStatus)
-      IF (IOStatus .NE. 0) THEN
-         WRITE(6,*) '>>> BHWID1: Could not open input file: ',
-     &           TRIM(InpFile)
-          STOP 1
-      ENDIF
-      CALL BhwDat(InpUnit,InpFile,XPAR,NPAR)
-! Read input parameters from user data file
-      CALL BhwUser(XPAR,NPAR)   
+      IF (MODE.EQ.-1) CALL BhwReadInputs(XPAR,NPAR)
 ! Set input parameters
       CALL FILBHW(XPAR,NPAR)       
       SVAR  = CMSENE**2      
@@ -828,6 +816,26 @@ cc      trmid = SVAR*       (1 -beteli*betelf*COS(thmid))/2 -2*AMEL**2
       WRITE(NOUT,BXCLO)  
       END 
 
+      SUBROUTINE BhwReadInputs(xpar,npar)
+      IMPLICIT NONE
+      DOUBLE PRECISION xpar(*)
+      INTEGER npar(*),InpUnit,IOStatus
+      COMMON / IODIRN / InpDir,OutDir
+      CHARACTER*256 InpDir,OutDir
+      CHARACTER*272 InpFile
+
+      InpFile = TRIM(InpDir)//'/'//'bhw_default.inp'
+      OPEN(NEWUNIT=InpUnit,FILE=InpFile,STATUS='OLD',ACTION='READ',
+     &     IOSTAT=IOStatus)
+      IF (IOStatus.NE.0) THEN
+         WRITE(6,*) '>>> BHWID1: Could not open input file: ',
+     &              TRIM(InpFile)
+         STOP 1
+      ENDIF
+      CALL BhwDat(InpUnit,InpFile,xpar,npar)
+      CALL BhwUser(xpar,npar)
+      END
+
       SUBROUTINE BhwDat(InpUnit,InpFile,xpar,npar)
 *     ******************************************** 
 !------------------------------------------------------------------!
@@ -842,6 +850,8 @@ cc      trmid = SVAR*       (1 -beteli*betelf*COS(thmid))/2 -2*AMEL**2
 !------------------------------------------------------------------!
       USE ISO_FORTRAN_ENV, ONLY: IOSTAT_END, IOSTAT_EOR
       IMPLICIT REAL*8 (a-h,o-z)
+      COMMON / IODIRN / InpDir,OutDir
+      CHARACTER*256 InpDir,OutDir
 ! Les Houches Event (LHE) format file name
       COMMON / LHEFLN / LHEFile
       CHARACTER*256 LHEFile
@@ -849,7 +859,7 @@ cc      trmid = SVAR*       (1 -beteli*betelf*COS(thmid))/2 -2*AMEL**2
       CHARACTER(*), PARAMETER :: Whitespace = ' '//ACHAR(9)//
      &     ACHAR(11)//ACHAR(12)//ACHAR(13)
       INTEGER InpUnit,LineNumber,First,Split,Last,IOStatus
-      CHARACTER*256 InpFile
+      CHARACTER*(*) InpFile
       DIMENSION xpar(*),npar(*)
       SAVE 
 !
@@ -882,7 +892,14 @@ cc      trmid = SVAR*       (1 -beteli*betelf*COS(thmid))/2 -2*AMEL**2
          ValueArg = ValueArg(VERIFY(ValueArg,Whitespace):)
          IF (InpLine(First:Split-1).EQ.'lhe') THEN
             IF (LEN_TRIM(ValueArg).GT.LEN(LHEFile)) GOTO 90
+            IF (INDEX(ValueArg,'/').NE.0) GOTO 90
+            IF (ValueArg.EQ.'.' .OR. ValueArg.EQ.'..') GOTO 90
             LHEFile = ValueArg
+            CYCLE
+         ENDIF
+         IF (InpLine(First:Split-1).EQ.'outdir') THEN
+            IF (LEN_TRIM(ValueArg).GT.LEN(OutDir)) GOTO 90
+            OutDir = ValueArg
             CYCLE
          ENDIF
          IF (VERIFY(TRIM(ValueArg),'0123456789+-.eEdD').NE.0)

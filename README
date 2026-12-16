@@ -105,19 +105,25 @@ in the main program code relative to the working directory.
 
 In the input file use one lowercase parameter and value per line, separated
 by whitespaces. Blank lines and lines starting with # are ignored. Omitted
-parameters keep their defaults. A path in an lhe entry may contain spaces,
-without quotes. Example mybhw.inp:
+parameters keep their defaults. The outdir directory and lhe filename may
+contain spaces without quotes. Example mybhw.inp:
    events 1000
    seed   12345
+   outdir ../output
    lhe    sample.lhe
    cmsene 91.0
+
+The demo writes demo.out, demo.tex and the optional LHE file in outdir.
+The directory must exist, and can be absolute or relative to the working
+directory. If omitted, it defaults to the working directory. The lhe entry
+is a filename only, not a path.
 
 To use all defaults, run ./bin/bhwide with no arguments. It generates
 100000 weighted events with RANMAR seed its internal default value.
 By default, creating the LHE file is switched off, i.e. keylhe = 0. 
 
 Supported input parameters (they are case-sensitive -- stick to lowercase):
-   events seed lhe
+   events seed outdir lhe
    cmsene thminp thmaxp thmine thmaxe enminp enmine acolli epscms wtmax
    amaz gammz sinw2 amtop amhig
    keywgt keyrnd keycha keyzof keyewc keylib keymod keypia keylhe

@@ -76,7 +76,7 @@
 !     file to disk file with name provided in input file.          !
 !     Should be called in the postgeneration stage of BHWIDE,      !
 !     after all events have been generated and cross section has   !
-!     has been computed.
+!     has been computed.                                           !
 !     Input: UnitLHE - unit of scratch file where events in LHE    !
 !                      format are written.                         !
 !            xpar - array with final BHWIDE results.               !     
@@ -96,7 +96,7 @@
 ! Les Houches Event (LHE) format file name
       COMMON / LHEFLN / LHEFile
       CHARACTER*256 LHEFile,LHELine
-      CHARACTER*256 LHEfpn
+      CHARACTER*513 LHEfpn
       SAVE
 !
       Ebeam = 0.5d0*CMSEne

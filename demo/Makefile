@@ -31,6 +31,7 @@ EXTER_LIB4  =  $(PATHEW)/$(DIRNEW).a
 #############################################################################
 COMMAND = $(PATHBI)/$(MAINEX)
 INPUT ?= $(PATHIP)/$(IPNAME)
+PLOTDIR ?= $(PATHOP)
 #############################################################################
 all: $(COMMAND)
 ###############
@@ -57,10 +58,10 @@ run: $(COMMAND)
 #---------------------------------------------------------------------------
 # Plot histograms in LaTeX format and compare utput files
 #---------------------------------------------------------------------------
-plot: $(PATHOP)/$(CFNAME).tex
-	pdflatex -output-directory=$(PATHOP) $< 
+plot:
+	pdflatex -output-directory=$(PATHOP) "$(PLOTDIR)/$(CFNAME).tex"
 	gv $(PATHOP)/$(CFNAME).pdf
-	diff -s $(PATHOP)/$(CFNAME).out $(PATHOP)/$(CFNAME)_100k.output
+	diff -s "$(PLOTDIR)/$(CFNAME).out" $(PATHOP)/$(CFNAME)_100k.output
 #---------------------------------------------------------------------------
 #                   Cleaning
 #---------------------------------------------------------------------------

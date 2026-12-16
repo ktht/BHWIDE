@@ -60,6 +60,7 @@
 ! ===================                                                  !
 ! Initialization is performed, all input parameters are transfered     !
 ! through arrays XPAR(100) and NPAR(100).                              !
+! MODE=-2 initializes from settings already loaded by BhwReadInputs.   !
 !----------------------------------------------------------------------!
 !  Entry    Variable   Meaning                                         !
 !----------------------------------------------------------------------! 
@@ -212,7 +213,7 @@
      &'***************************************************************',
      &' '/ 
    
-      IF (MODE.EQ.-1) THEN        
+      IF (MODE.EQ.-1 .OR. MODE.EQ.-2) THEN
         NINP = 15   
         NOUT = 16
 ! Print-out logo
@@ -220,7 +221,7 @@
         WRITE(NOUT,'(8X,A)') Logo
 !
         NEVG = 0 
-        CALL BHWID1(-1,XPAR,NPAR) 
+        CALL BHWID1(MODE,XPAR,NPAR)
       ELSEIF (MODE.EQ.0) THEN
         NEVG = NEVG + 1  
         CALL BHWID1( 0,XPAR,NPAR)

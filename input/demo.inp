@@ -3,6 +3,7 @@
 events  100000
 seed    13713
 cmsene  91.1879
+#outdir  ../output
 lhe     demo.lhe
 keywgt  0
 keylhe  1
